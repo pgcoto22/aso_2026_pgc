@@ -4,6 +4,10 @@
 
 | | Título | RAs |
 |---|---|---|
+| | `` [Repaso Bash 1](./repasoexamen/bash/menúpracticas1.md) | |
+| | `` [Repaso Bash 2](./repasoexamen/bash/menúpracticas2.md) | |
+| | `` [Repaso Bash otros](./repasoexamen/bash/distintos.md) | |
+| | `` [Repaso Powershell](./repasoexamen/powershell/repasopowershell.md) | |
 | **UT01** | **INTRODUCCIÓN Y PREPARACIÓN DEL ENTORNO** | |
 | | `PR0101` [Repositorio de prácticas](./ut01/pr0101/pr0101.md) | Todos |
 | **UT02** | **ADMINISTRACIÓN REMOTA DEL SISTEMA** | `RA3` |

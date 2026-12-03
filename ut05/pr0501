@@ -1,0 +1,71 @@
+# Práctica PR0501: Diagnóstico y control de procesos en Linux
+
+**Alumno:** Pablo González Coto
+
+## Fase 1: Identificación, parentesco y jerarquía de procesos
+
+### 1. Localización de PID, PPID y árbol jerárquico
+Se lanza el proceso `sleep 300` en primer plano en la Terminal 1 y se inspecciona desde la Terminal 2 mediante `ps -o pid,ppid,tty,stat,cmd -C sleep` y `pstree -p` para visualizar la relación padre-hijo.
+
+![Fase 1 - PID, PPID y pstree](fotospr0501/pr5011.png)
+
+### 2. Procesos del sistema sin terminal asociada
+Mediante `ps -ef | head -n 15` se listan los procesos iniciales del sistema para identificar aquellos que aparecen con `?` en la columna `TTY`.
+
+![Fase 1 - Procesos con TTY ?](fotospr0501/pr501b.png)
+
+### Respuestas Fase 1
+* **PID y PPID de `sleep`:** El PID del proceso `sleep 300` es **707** y su PPID es **648**, el cual corresponde al proceso **`bash`** (la shell interactiva de la Terminal 1 desde la que se lanzó).
+* **Procesos con `?` en `TTY`:** Por ejemplo, **`/sbin/init`** (PID 1) y **`sshd`** (PID 241). El símbolo `?` indica que son demonios o procesos del sistema que se ejecutan en segundo plano sin ninguna terminal interactiva asociada.
+
+## Fase 2: Primer plano, segundo plano y control de trabajos
+
+### 3. Suspensión, reanudación y trabajos con `nohup`
+Se suspende `sleep 300` con `Ctrl + Z`, se comprueba su estado con `jobs -l` y `ps`, se pasa a segundo plano con `bg`, se devuelve a primer plano con `fg` y se cierra con `Ctrl + C`. Posteriormente se lanzan `find / -name "*.conf" > /tmp/confs.txt 2>/dev/null &`, `sleep 120 &` y `nohup sleep 120 > /tmp/sleep_nohup.log 2>&1 &`, verificándolos con `ps -ef | grep sleep`.
+
+![Fase 2 - Control de trabajos y nohup](fotospr0501/pr5012.png)
+
+### Respuestas Fase 2
+* **Estado `STAT` con `Ctrl + Z` y al ejecutar `bg`:** Al pulsar `Ctrl + Z`, el proceso (PID 719) pasa a estado **`T`** (detenido/suspendido por `SIGTSTP`). Al ejecutar `bg`, recibe `SIGCONT`, se reanuda en segundo plano y pasa a estado **`S`** (espera interrumpible).
+* **Uso de `nohup` y redirección de salida:** `nohup` hace que el proceso ignore la señal `SIGHUP` al cerrarse la terminal o sesión SSH, manteniéndolo activo. Redirigir `stdout` y `stderr` evita que los mensajes ensucien la terminal activa, impide bloqueos si la terminal se cierra y permite guardar la salida en un archivo de log o descartarla en `/dev/null`.
+
+## Fase 3: Monitorización en vivo y prioridades (`top` / `htop`, `nice`, `renice`)
+
+### 4. Lanzamiento de carga y monitorización en tiempo real
+Se lanza un proceso consumidor de CPU en segundo plano con `yes > /dev/null &` (PID 13979) y se monitoriza en vivo con `htop` para observar su consumo de CPU, su estado `R` y su valor `NI` inicial (`0`).
+
+![Fase 3 - Lanzamiento de yes](fotospr0501/pr5013b.png)
+
+![Fase 3 - Monitorización en htop](fotospr0501/pr5013.png)
+
+### 5. Modificación de prioridad con `renice` y lanzamiento con `nice`
+Se reduce la prioridad del proceso `13979` a `15` mediante `renice -n 15 -p 13979`, se verifica con `ps -o pid,ppid,ni,stat,cmd -p 13979`, se lanza una segunda instancia con `nice -n 19 yes > /dev/null &` y finalmente se detienen ambos procesos con `pkill yes`.
+
+![Fase 3 - Cambio de prioridad con renice y nice](fotospr0501/pr5013c.png)
+
+### Respuestas Fase 3
+* **Significado del valor `nice` (`NI`):** Es un valor entre **-20 y +19** que ajusta la prioridad de planificación de CPU. Un valor positivo alto (15 o 19) implica **menor prioridad** (cede CPU a otros procesos), mientras que un valor bajo o negativo implica **mayor prioridad** (solo `root` puede asignar valores negativos).
+* **Letra en `STAT` ejecutándose o listo:** Aparece la letra **`R`** (*Running* o *Runnable*). Al asignarle prioridad baja (`nice` positivo), pasa a mostrarse como `RN`.
+
+## Fase 4: Detección y limpieza de un proceso zombi (`Z`)
+
+### 6. Generación del proceso zombi
+Se ejecuta el script `python3 /home/alumno/zombi_demo.py` en la Terminal 1, generando el proceso padre (PID **14039**) y el hijo zombi (PID **14040**).
+
+![Fase 4 - Ejecución de zombi_demo.py](fotospr0501/pr5014a.png)
+
+### 7. Intento de `kill -9` sobre el zombi y limpieza eliminando al padre
+Desde la Terminal 2 se intenta eliminar directamente al hijo zombi con `kill -9 14040` (comprobando con `ps -eo pid,ppid,stat,cmd | grep -E "zombi|defunct"` que permanece en estado `Z+`). A continuación se envía `SIGTERM` al padre con `kill -15 14039`, logrando que ambos desaparezcan de la tabla de procesos.
+
+![Fase 4 - Detección y limpieza del proceso zombi](fotospr0501/pr5014b.png)
+
+### Respuestas Fase 4
+* **Por qué `kill -9` no elimina al zombi:** Porque el proceso zombi ya finalizó su ejecución y liberó su memoria; técnicamente está muerto y no puede recibir ni procesar señales. Solo conserva su entrada en la tabla de procesos esperando a que su padre lea su estado de salida (`wait()`).
+* **Qué ocurre al matar al padre:** Al terminar el padre (PID 14039), el hijo zombi queda huérfano y es adoptado por el proceso raíz (**PID 1**, `init`/`systemd`), que recoge su estado de salida y libera inmediatamente su entrada en la tabla de procesos.
+
+## Fase 5: Verificación y limpieza final
+
+### 8. Comprobación de procesos activos y borrado de temporales
+Se verifica con `ps -u $USER -f` que no queda ningún proceso residual de prueba en ejecución y se eliminan los archivos temporales creados con `rm -f /tmp/confs.txt /tmp/sleep_nohup.log`.
+
+![Fase 5 - Verificación y limpieza final](fotospr0501/pr5015.png)

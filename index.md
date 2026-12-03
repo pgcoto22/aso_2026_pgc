@@ -25,3 +25,5 @@
 | | `PR0404` [Limpieza de logs](./ut04/pr0404.md) | 12/11/2026  | `RA7` |
 | | `PR0405` [Saneamiento de logs web](./ut04/pr0405.md) | 15/11/2026  | `RA7` |
 | | `PR0406` [Normalización y saneamiento de inventario de red](./ut04/pr0406.md) |   | `RA7` |
+| **UT05** | **GESTIÓN Y MONITORIZACIÓN DE PROCESOS** | `RA2` |
+| | `PR0501` [Diagnóstico y control de procesos en Linux](./ut05/pr0501.md) |   | `RA2` |

@@ -27,3 +27,4 @@
 | | `PR0406` [Normalización y saneamiento de inventario de red](./ut04/pr0406.md) |   | `RA7` |
 | **UT05** | **GESTIÓN Y MONITORIZACIÓN DE PROCESOS** | `RA2` |
 | | `PR0501` [Diagnóstico y control de procesos en Linux](./ut05/pr0501.md) |   | `RA2` |
+| | `PR0502` [Inspección, control y diagnóstico de procesos en Windows](./ut05/pr0502.md) |   | `RA2` |

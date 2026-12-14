@@ -28,3 +28,4 @@
 | **UT05** | **GESTIÓN Y MONITORIZACIÓN DE PROCESOS** | `RA2` |
 | | `PR0501` [Diagnóstico y control de procesos en Linux](./ut05/pr0501.md) |   | `RA2` |
 | | `PR0502` [Inspección, control y diagnóstico de procesos en Windows](./ut05/pr0502.md) |   | `RA2` |
+| | `PR0503` [Gestión de procesos con Powershell](./ut05/pr0503.md) |   | `RA2` |

@@ -28,4 +28,8 @@
 | **UT05** | **GESTIÓN Y MONITORIZACIÓN DE PROCESOS** | `RA2` |
 | | `PR0501` [Diagnóstico y control de procesos en Linux](./ut05/pr0501.md) |   | `RA2` |
 | | `PR0502` [Inspección, control y diagnóstico de procesos en Windows](./ut05/pr0502.md) |   | `RA2` |
-| | `PR0503` [Gestión de procesos con Powershell](./ut05/pr0503.md) |   | `RA2` |
+| | `PR0503` [Gestión de procesos con Powershells](./ut05/pr0503.md) |   | `RA2` |
+| |**UT06** | **GESTIÓN DE TAREAS** | `RA3` |
+| | `PR0601` [Programación de tareas con cron](./ut06/pr0601.md) |   | `RA3` |
+| |**UT07** | **ACTIVE DIRECTORY** | `RA1` |
+| | `PR0701` [Programación de tareas con cron](./ut07/pr0701.md) |   | `RA1` |
